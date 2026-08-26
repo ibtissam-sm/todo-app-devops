@@ -1,0 +1,42 @@
+---
+- name: Ajouter la clé GPG officielle de Docker
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Ajouter le dépôt APT Docker
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    state: present
+    filename: docker
+
+- name: Installer Docker Engine
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Démarrer et activer le service Docker
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Ajouter l'utilisateur vagrant au groupe docker
+  user:
+    name: vagrant
+    groups: docker
+    append: true
+
+- name: Vérifier l'installation de Docker
+  command: docker --version
+  register: docker_version
+  changed_when: false
+
+- name: Afficher la version de Docker
+  debug:
+    msg: "{{ docker_version.stdout }}"

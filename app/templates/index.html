@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Tâches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1> Gestion des Tâches</h1>
+
+        <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+            <input type="text" name="title" placeholder="Nouvelle tâche..." required>
+            <button type="submit">Ajouter</button>
+        </form>
+
+        <ul class="task-list">
+            {% for task in tasks %}
+            <li class="{{ 'done' if task.done else '' }}">
+                <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="POST" class="inline">
+                    <button type="submit" class="toggle-btn">
+                        {{ '✅' if task.done else '⬜' }}
+                    </button>
+                </form>
+                <span class="task-title">{{ task.title }}</span>
+                <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" class="inline">
+                    <button type="submit" class="delete-btn">🗑️</button>
+                </form>
+            </li>
+            {% else %}
+            <li class="empty">Aucune tâche pour le moment.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>

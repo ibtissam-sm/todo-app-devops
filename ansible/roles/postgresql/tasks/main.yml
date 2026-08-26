@@ -1,0 +1,39 @@
+---
+- name: Installer PostgreSQL
+  apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+    update_cache: true
+
+- name: Démarrer et activer PostgreSQL
+  service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Créer la base de données de l'application
+  become: true
+  become_user: postgres
+  postgresql_db:
+    name: "{{ todo_db_name | default('tododb') }}"
+    state: present
+
+- name: Créer l'utilisateur applicatif PostgreSQL
+  become: true
+  become_user: postgres
+  postgresql_user:
+    db: "{{ todo_db_name | default('tododb') }}"
+    name: "{{ todo_db_user | default('todouser') }}"
+    password: "{{ todo_db_password | default('todopassword') }}"
+    priv: ALL
+    state: present
+
+- name: Autoriser les connexions distantes (pour le cluster Kubernetes)
+  lineinfile:
+    path: /etc/postgresql/*/main/postgresql.conf
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '*'"
+  notify: restart postgresql

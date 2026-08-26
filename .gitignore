@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.egg-info/
+
+# Environment / secrets
+.env
+*.pem
+kubeconfig
+secrets.yaml
+
+# Vagrant
+.vagrant/
+*.box
+
+# Terraform (si utilisé à la place d'Ansible)
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

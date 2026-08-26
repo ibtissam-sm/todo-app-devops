@@ -1,0 +1,53 @@
+---
+# Playbook principal - Provisioning de l'infrastructure DevOps
+# VM 1 (jenkins-vm) : Jenkins + Docker + NGINX
+# VM 2 (k8s-vm)     : Docker + Kubernetes (Minikube) + PostgreSQL
+
+- name: Configuration commune à toutes les machines
+  hosts: all
+  become: true
+  roles:
+    - common
+    - docker
+
+- name: Configuration de la VM Jenkins
+  hosts: jenkins
+  become: true
+  roles:
+    - nginx
+  tasks:
+    - name: Installer Java (prérequis Jenkins)
+      apt:
+        name: openjdk-17-jre
+        state: present
+        update_cache: true
+
+    - name: Ajouter la clé GPG du dépôt Jenkins
+      apt_key:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+        state: present
+
+    - name: Ajouter le dépôt APT Jenkins
+      apt_repository:
+        repo: "deb https://pkg.jenkins.io/debian-stable binary/"
+        state: present
+        filename: jenkins
+
+    - name: Installer Jenkins
+      apt:
+        name: jenkins
+        state: present
+        update_cache: true
+
+    - name: Démarrer et activer Jenkins
+      service:
+        name: jenkins
+        state: started
+        enabled: true
+
+- name: Configuration de la VM Kubernetes
+  hosts: kubernetes
+  become: true
+  roles:
+    - kubernetes
+    - postgresql

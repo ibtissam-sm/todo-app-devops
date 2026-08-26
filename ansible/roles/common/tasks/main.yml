@@ -1,0 +1,32 @@
+---
+- name: Mettre à jour le cache APT
+  apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Mettre à niveau tous les paquets
+  apt:
+    upgrade: dist
+
+- name: Installer les paquets prérequis
+  apt:
+    name:
+      - git
+      - curl
+      - wget
+      - ca-certificates
+      - gnupg
+      - lsb-release
+      - apt-transport-https
+      - software-properties-common
+      - vim
+    state: present
+
+- name: Vérifier la version de Git installée
+  command: git --version
+  register: git_version
+  changed_when: false
+
+- name: Afficher la version de Git
+  debug:
+    msg: "{{ git_version.stdout }}"

@@ -1,0 +1,26 @@
+---
+- name: Installer NGINX
+  apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Déployer la configuration reverse-proxy pour l'app TODO
+  template:
+    src: todo-app.conf.j2
+    dest: /etc/nginx/sites-available/todo-app.conf
+    mode: '0644'
+  notify: reload nginx
+
+- name: Activer le site todo-app
+  file:
+    src: /etc/nginx/sites-available/todo-app.conf
+    dest: /etc/nginx/sites-enabled/todo-app.conf
+    state: link
+  notify: reload nginx
+
+- name: Démarrer et activer NGINX
+  service:
+    name: nginx
+    state: started
+    enabled: true
