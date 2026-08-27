@@ -29,7 +29,7 @@ pipeline {
                         python -m venv venv
                         call venv\\Scripts\\activate.bat
                         pip install --upgrade pip
-                        pip install -r requirements.txt
+                        pip install Flask==3.0.3 Flask-SQLAlchemy==3.1.1 gunicorn==22.0.0 pytest==8.2.0
                         pytest -v --junitxml=test-results.xml
                     '''
                 }
