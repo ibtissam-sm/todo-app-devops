@@ -25,11 +25,11 @@ pipeline {
         stage('Install & Unit Tests') {
             steps {
                 dir('app') {
-                    bat '''
-                        python -m venv venv
-                        call venv\\Scripts\\activate.bat
+                    sh '''
+                        python3 -m venv venv
+                        . venv/bin/activate
                         pip install --upgrade pip
-                        pip install Flask==3.0.3 Flask-SQLAlchemy==3.1.1 gunicorn==22.0.0 pytest==8.2.0
+                        pip install -r requirements.txt
                         pytest -v --junitxml=test-results.xml
                     '''
                 }
@@ -44,17 +44,17 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 dir('app') {
-                    bat "docker build -t %DOCKERHUB_REPO%:%IMAGE_TAG% -t %DOCKERHUB_REPO%:latest ."
+                    sh "docker build -t ${DOCKERHUB_REPO}:${IMAGE_TAG} -t ${DOCKERHUB_REPO}:latest ."
                 }
             }
         }
 
         stage('Push to DockerHub') {
             steps {
-                bat '''
-                    docker login -u %DOCKERHUB_CREDS_USR% -p %DOCKERHUB_CREDS_PSW%
-                    docker push %DOCKERHUB_REPO%:%IMAGE_TAG%
-                    docker push %DOCKERHUB_REPO%:latest
+                sh '''
+                    echo "$DOCKERHUB_CREDS_PSW" | docker login -u "$DOCKERHUB_CREDS_USR" --password-stdin
+                    docker push ${DOCKERHUB_REPO}:${IMAGE_TAG}
+                    docker push ${DOCKERHUB_REPO}:latest
                 '''
             }
         }
@@ -62,14 +62,14 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 withCredentials([file(credentialsId: "${KUBECONFIG_CRED}", variable: 'KUBECONFIG')]) {
-                    bat '''
-                        kubectl apply -f k8s\\namespace.yaml
-                        kubectl apply -f k8s\\secret.yaml
-                        kubectl apply -f k8s\\postgres-pvc.yaml
-                        kubectl apply -f k8s\\postgres-deployment.yaml
-                        kubectl apply -f k8s\\deployment.yaml
-                        kubectl apply -f k8s\\service.yaml
-                        kubectl set image deployment/todo-app todo-app=%DOCKERHUB_REPO%:%IMAGE_TAG% -n todo-app
+                    sh '''
+                        kubectl apply -f k8s/namespace.yaml
+                        kubectl apply -f k8s/secret.yaml
+                        kubectl apply -f k8s/postgres-pvc.yaml
+                        kubectl apply -f k8s/postgres-deployment.yaml
+                        kubectl apply -f k8s/deployment.yaml
+                        kubectl apply -f k8s/service.yaml
+                        kubectl set image deployment/todo-app todo-app=${DOCKERHUB_REPO}:${IMAGE_TAG} -n todo-app
                         kubectl rollout status deployment/todo-app -n todo-app
                     '''
                 }
@@ -85,7 +85,7 @@ pipeline {
             echo "Le pipeline a echoue. Consultez les logs ci-dessus."
         }
         always {
-            bat 'docker logout || exit 0'
+            sh 'docker logout || true'
         }
     }
 }
