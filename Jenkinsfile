@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_REPO   = "assiaitrag/todo-app"
+    
+    DOCKERHUB_REPO = "ibtissam-samy/todo-app"
         IMAGE_TAG        = "${env.BUILD_NUMBER}"
         DOCKERHUB_CREDS  = credentials('dockerhub-creds') // configuré dans Jenkins > Credentials
         KUBECONFIG_CRED  = 'kubeconfig'                   // secret file credential
